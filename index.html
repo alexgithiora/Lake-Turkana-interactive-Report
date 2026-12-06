@@ -27,34 +27,46 @@
   <canvas id="rive-canvas"></canvas>
 
   <script>
-  const canvas = document.getElementById('rive-canvas');
+    const canvas = document.getElementById('rive-canvas');
 
-  const r = new rive.Rive({
-    src: 'lake_turkana_report_-_m1.riv',
-    canvas: canvas,
-    autoplay: true,
-    autoBind: true,
-    artboard: 'Main',               // see the note below
-    stateMachines: 'State Machine 1',
-    automaticallyHandleEvents: true,
-    layout: new rive.Layout({
-      fit: rive.Fit.Contain,
-      alignment: rive.Alignment.TopLeft,
-    }),
-    onLoad: () => {
-      console.log('view model props:', r.viewModelInstance?.properties);
-      syncSize();
-    },
-  });
+    const r = new rive.Rive({
+      src: 'lake_turkana_report_-_m1.riv',
+      canvas: canvas,
+      autoplay: true,
+      autoBind: true,
+      artboard: 'Main',
+      stateMachines: 'State Machine 1',
+      automaticallyHandleEvents: false,   // we handle Open URL ourselves below
+      layout: new rive.Layout({
+        fit: rive.Fit.Contain,
+        alignment: rive.Alignment.TopLeft,
+      }),
+      onLoad: () => {
+        console.log('view model props:', r.viewModelInstance?.properties);
+        syncSize();
+      },
+    });
 
-  function syncSize() {
-    r.resizeDrawingSurfaceToCanvas();
-    const vmi = r.viewModelInstance;
-    if (!vmi) { console.warn('No view model instance bound'); return; }
+    // Open URL events -> new tab
+    r.on(rive.EventType.RiveEvent, (event) => {
+      const data = event.data;
+      console.log('Rive event:', data);
 
-    vmi.number('width').value  = canvas.clientWidth;
-    vmi.number('height').value = canvas.clientHeight;
-  }
+      if (data.type === rive.RiveEventType.OpenUrl && data.url) {
+        window.open(data.url, '_blank', 'noopener,noreferrer');
+      }
+    });
 
-  new ResizeObserver(syncSize).observe(canvas);
-</script>
+    function syncSize() {
+      r.resizeDrawingSurfaceToCanvas();
+      const vmi = r.viewModelInstance;
+      if (!vmi) { console.warn('No view model instance bound'); return; }
+
+      vmi.number('width').value  = canvas.clientWidth;
+      vmi.number('height').value = canvas.clientHeight;
+    }
+
+    new ResizeObserver(syncSize).observe(canvas);
+  </script>
+</body>
+</html>
