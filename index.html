@@ -28,7 +28,7 @@
 
   <script>
     const canvas = document.getElementById('rive-canvas');
-
+    let hover;
     const r = new rive.Rive({
       src: 'lake_turkana_report_-_m1.riv',
       canvas: canvas,
@@ -50,10 +50,16 @@
     // Open URL events -> new tab
     r.on(rive.EventType.RiveEvent, (event) => {
       const data = event.data;
-      console.log('Rive event:', data);
+      console.log('Rive event fired:', data.name, data);
 
-      if (data.type === rive.RiveEventType.OpenUrl && data.url) {
-        window.open(data.url, '_blank', 'noopener,noreferrer');
+      const isDownload =
+        data.name === 'DD Report 2' ||
+        data.type === rive.RiveEventType.OpenUrl;
+
+      if (isDownload) {
+        const url = data.url || data.properties?.url;
+        if (url) window.open(url, '_blank', 'noopener,noreferrer');
+        else console.warn('Event fired but no URL found:', data);
       }
     });
 
