@@ -12,7 +12,6 @@
       background: #ffffff;
       overflow: hidden;
     }
-    /* Canvas fills the whole window, so its width/height ratio = window ratio */
     canvas {
       display: block;
       width: 100vw;
@@ -27,8 +26,12 @@
   <canvas id="rive-canvas"></canvas>
 
   <script>
+    const REPORT_URL = 'PASTE_YOUR_FULL_GOOGLE_DRIVE_LINK_HERE';
+
     const canvas = document.getElementById('rive-canvas');
     let hover;
+    let ready = false;
+
     const r = new rive.Rive({
       src: 'lake_turkana_report_-_m1.riv',
       canvas: canvas,
@@ -36,34 +39,32 @@
       autoBind: true,
       artboard: 'Main',
       stateMachines: 'State Machine 1',
-      automaticallyHandleEvents: false,   // we handle Open URL ourselves below
+      automaticallyHandleEvents: false,
       layout: new rive.Layout({
         fit: rive.Fit.Contain,
         alignment: rive.Alignment.TopLeft,
       }),
       onLoad: () => {
+        ready = true;
         console.log('view model props:', r.viewModelInstance?.properties);
         syncSize();
+
+        // Data-binding trigger -> open report in a new tab
+        const vmi = r.viewModelInstance;
+        const openReport = vmi?.trigger('openReport');
+        if (openReport) {
+          openReport.on(() => {
+            console.log('openReport trigger fired');
+            window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
+          });
+        } else {
+          console.warn('Trigger "openReport" not found on the view model');
+        }
       },
     });
 
-    // Open URL events -> new tab
-    r.on(rive.EventType.RiveEvent, (event) => {
-      const data = event.data;
-      console.log('Rive event fired:', data.name, data);
-
-      const isDownload =
-        data.name === 'DD Report 2' ||
-        data.type === rive.RiveEventType.OpenUrl;
-
-      if (isDownload) {
-        const url = data.url || data.properties?.url;
-        if (url) window.open(url, '_blank', 'noopener,noreferrer');
-        else console.warn('Event fired but no URL found:', data);
-      }
-    });
-
     function syncSize() {
+      if (!ready) return;   // avoids the early "No view model instance" warnings
       r.resizeDrawingSurfaceToCanvas();
       const vmi = r.viewModelInstance;
       if (!vmi) { console.warn('No view model instance bound'); return; }
