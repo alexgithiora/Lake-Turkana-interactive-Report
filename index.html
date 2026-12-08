@@ -27,6 +27,7 @@
 
   <script>
     const REPORT_URL = 'https://drive.google.com/drive/folders/1RPD5Q1JUldsKNRzv6PNFmCekV00pTPi2?usp=sharing';
+    const VIDEO_URL  = 'https://drive.google.com/file/d/1Ndhp7rKg1pTssebGGVqQDfCNYCdnQcvs/view?usp=sharing';
 
     const canvas = document.getElementById('rive-canvas');
     let hover;
@@ -38,7 +39,7 @@
       autoplay: true,
       autoBind: true,
       artboard: 'Main',
-      stateMachine: 'State Machine 1',
+      stateMachines: 'State Machine 1',
       automaticallyHandleEvents: false,
       layout: new rive.Layout({
         fit: rive.Fit.Contain,
@@ -49,8 +50,9 @@
         console.log('view model props:', r.viewModelInstance?.properties);
         syncSize();
 
-        // Data-binding trigger -> open report in a new tab
         const vmi = r.viewModelInstance;
+
+        // Download Report button -> new tab
         const openReport = vmi?.trigger('openReport');
         if (openReport) {
           openReport.on(() => {
@@ -59,6 +61,17 @@
           });
         } else {
           console.warn('Trigger "openReport" not found on the view model');
+        }
+
+        // Overview video button -> new tab
+        const videoTrig = vmi?.trigger('videoTrig');
+        if (videoTrig) {
+          videoTrig.on(() => {
+            console.log('videoTrig trigger fired');
+            window.open(VIDEO_URL, '_blank', 'noopener,noreferrer');
+          });
+        } else {
+          console.warn('Trigger "videoTrig" not found on the view model');
         }
       },
     });
