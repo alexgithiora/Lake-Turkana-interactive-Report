@@ -5,6 +5,22 @@
   <title>Lake Turkana Report</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
+  <!-- X Player Card metadata -->
+  <meta name="twitter:card" content="player" />
+  <meta name="twitter:title" content="Lake Turkana | Interactive Report" />
+  <meta name="twitter:description" content="Explore the Lake Turkana interactive report, powered by Rive." />
+  <meta name="twitter:image" content="https://alexgithiora.github.io/Lake-Turkana-interactive-Report/preview.jpg" />
+  <meta name="twitter:player" content="https://alexgithiora.github.io/Lake-Turkana-interactive-Report/embed.html" />
+  <meta name="twitter:player:width" content="640" />
+  <meta name="twitter:player:height" content="480" />
+
+  <!-- Open Graph fallback for platforms that don't render Player Cards -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Lake Turkana | Interactive Report" />
+  <meta property="og:description" content="Explore the Lake Turkana interactive report, powered by Rive." />
+  <meta property="og:image" content="https://alexgithiora.github.io/Lake-Turkana-interactive-Report/preview.jpg" />
+  <meta property="og:url" content="https://alexgithiora.github.io/Lake-Turkana-interactive-Report/" />
+
   <style>
     html, body {
       height: 100%;
@@ -30,7 +46,6 @@
     const VIDEO_URL  = 'https://drive.google.com/file/d/1Ndhp7rKg1pTssebGGVqQDfCNYCdnQcvs/view?usp=sharing';
 
     const canvas = document.getElementById('rive-canvas');
-    let hover;
     let ready = false;
 
     const r = new rive.Rive({
@@ -47,46 +62,50 @@
       }),
       onLoad: () => {
         ready = true;
-        console.log('view model props:', r.viewModelInstance?.properties);
         syncSize();
 
         const vmi = r.viewModelInstance;
 
-        // Download Report button -> new tab
+        // Download Report button -> opens the existing report folder
         const openReport = vmi?.trigger('openReport');
         if (openReport) {
           openReport.on(() => {
-            console.log('openReport trigger fired');
             window.open(REPORT_URL, '_blank', 'noopener,noreferrer');
           });
         } else {
           console.warn('Trigger "openReport" not found on the view model');
         }
 
-        // Overview video button -> new tab
+        // Overview video button -> opens the existing video
         const videoTrig = vmi?.trigger('videoTrig');
         if (videoTrig) {
           videoTrig.on(() => {
-            console.log('videoTrig trigger fired');
             window.open(VIDEO_URL, '_blank', 'noopener,noreferrer');
           });
         } else {
           console.warn('Trigger "videoTrig" not found on the view model');
         }
       },
+      onLoadError: (error) => {
+        console.error('Rive loading error:', error);
+      },
     });
 
     function syncSize() {
-      if (!ready) return;   // avoids the early "No view model instance" warnings
+      if (!ready) return;
       r.resizeDrawingSurfaceToCanvas();
-      const vmi = r.viewModelInstance;
-      if (!vmi) { console.warn('No view model instance bound'); return; }
 
-      vmi.number('width').value  = canvas.clientWidth;
+      const vmi = r.viewModelInstance;
+      if (!vmi) return;
+
+      vmi.number('width').value = canvas.clientWidth;
       vmi.number('height').value = canvas.clientHeight;
     }
 
-    new ResizeObserver(syncSize).observe(canvas);
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(syncSize).observe(canvas);
+    }
+    window.addEventListener('resize', syncSize);
   </script>
 </body>
 </html>
